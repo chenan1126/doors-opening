@@ -5,33 +5,61 @@ namespace DoorsOpening
 {
     /// <summary>
     /// 玩家攜帶的物品。
-    /// 戰利品（非工具）只能用手抱、一次一件，抱在視線前方偏下，按 G 放下。
+    /// - 戰利品（非工具）只能用手抱、一次一件，抱在視線前方偏下。
+    /// - 工具放進固定 2 格的工具腰帶，1、2 切換選中格，選中的工具拿在手上。
+    /// - G：抱著戰利品時放下戰利品，否則放下選中的工具。
     /// </summary>
     public class PlayerInventory : MonoBehaviour
     {
+        public const int BeltSize = 2;
+
         [Header("參考")]
         [SerializeField] private Camera _camera;
         [SerializeField] private Transform _lootHoldPoint;
+        [SerializeField] private Transform _toolHoldPoint;
+
+        [Header("工具腰帶")]
+        [Tooltip("開局放進腰帶的工具，依序放入第 1、2 格")]
+        [SerializeField] private Pickupable[] _startingTools;
 
         [Header("放下")]
         [SerializeField] private float _dropDistance = 0.9f;
         [SerializeField] private float _dropSpeed = 1f;
         [SerializeField] private LayerMask _dropMask = ~0;
 
+        private readonly Pickupable[] _belt = new Pickupable[BeltSize];
+        private int _selectedTool;
         private Pickupable _carriedLoot;
 
         public Pickupable CarriedLoot => _carriedLoot;
         public bool IsCarryingLoot => _carriedLoot != null;
+        public int SelectedToolIndex => _selectedTool;
+        public Pickupable GetTool(int index) => _belt[index];
 
         /// <summary>移動速度倍率（負重減速之後實作）。</summary>
         public float SpeedMultiplier => 1f;
 
+        private void Start()
+        {
+            if (_startingTools == null) return;
+            foreach (var tool in _startingTools)
+            {
+                if (tool != null) TryPickUp(tool);
+            }
+        }
+
         private void Update()
         {
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.gKey.wasPressedThisFrame)
+            if (keyboard == null) return;
+
+            if (keyboard.digit1Key.wasPressedThisFrame) SelectTool(0);
+            if (keyboard.digit2Key.wasPressedThisFrame) SelectTool(1);
+
+            if (keyboard.gKey.wasPressedThisFrame)
             {
-                DropLoot();
+                if (IsCarryingLoot) DropLoot();
+                else DropSelectedTool();
             }
         }
 
@@ -39,7 +67,7 @@ namespace DoorsOpening
         public string GetPickUpBlockReason(Pickupable item)
         {
             if (item == null || item.IsHeld) return "無法撿取";
-            if (item.IsTool) return "工具腰帶尚未開放";
+            if (item.IsTool) return FirstEmptyBeltSlot() < 0 ? "工具腰帶已滿" : null;
             if (_carriedLoot != null) return "手上已抱著" + _carriedLoot.ItemName;
             return null;
         }
@@ -48,9 +76,26 @@ namespace DoorsOpening
         {
             if (GetPickUpBlockReason(item) != null) return false;
 
-            _carriedLoot = item;
-            item.AttachTo(_lootHoldPoint);
+            if (item.IsTool)
+            {
+                _belt[FirstEmptyBeltSlot()] = item;
+                item.AttachTo(_toolHoldPoint);
+                RefreshTools();
+            }
+            else
+            {
+                _carriedLoot = item;
+                item.AttachTo(_lootHoldPoint);
+            }
             return true;
+        }
+
+        public void SelectTool(int index)
+        {
+            if (index < 0 || index >= BeltSize || index == _selectedTool) return;
+
+            _selectedTool = index;
+            RefreshTools();
         }
 
         public void DropLoot()
@@ -59,6 +104,44 @@ namespace DoorsOpening
 
             DropItem(_carriedLoot);
             _carriedLoot = null;
+        }
+
+        public void DropSelectedTool()
+        {
+            Pickupable tool = _belt[_selectedTool];
+            if (tool == null) return;
+
+            _belt[_selectedTool] = null;
+            SetEquipped(tool, false);
+            DropItem(tool);
+        }
+
+        /// <summary>只顯示並啟用選中格的工具。</summary>
+        private void RefreshTools()
+        {
+            for (int i = 0; i < BeltSize; i++)
+            {
+                Pickupable tool = _belt[i];
+                if (tool == null) continue;
+
+                bool active = i == _selectedTool;
+                tool.gameObject.SetActive(active);
+                SetEquipped(tool, active);
+            }
+        }
+
+        private static void SetEquipped(Pickupable tool, bool equipped)
+        {
+            foreach (var e in tool.GetComponents<IEquippable>()) e.SetEquipped(equipped);
+        }
+
+        private int FirstEmptyBeltSlot()
+        {
+            for (int i = 0; i < BeltSize; i++)
+            {
+                if (_belt[i] == null) return i;
+            }
+            return -1;
         }
 
         private void DropItem(Pickupable item)

@@ -4,27 +4,44 @@ using UnityEngine.InputSystem;
 namespace DoorsOpening
 {
     /// <summary>
-    /// 玩家手電筒：按 F 開關。SpotLight 放在攝影機子物件上，跟著視角轉。
+    /// 手電筒工具：在腰帶中被選中時，按 F 開關。
+    /// 取消選中時燈會熄滅，重新選中時恢復先前的開關狀態。
     /// </summary>
-    public class Flashlight : MonoBehaviour
+    public class Flashlight : MonoBehaviour, IEquippable
     {
         [SerializeField] private Light _light;
         [SerializeField] private bool _startOn;
 
-        private void Start()
+        private bool _on;
+        private bool _equipped;
+
+        private void Awake()
         {
-            if (_light != null) _light.enabled = _startOn;
+            _on = _startOn;
+            Apply();
         }
 
         private void Update()
         {
-            var keyboard = Keyboard.current;
-            if (_light == null || keyboard == null) return;
+            if (!_equipped) return;
 
-            if (keyboard.fKey.wasPressedThisFrame)
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.fKey.wasPressedThisFrame)
             {
-                _light.enabled = !_light.enabled;
+                _on = !_on;
+                Apply();
             }
+        }
+
+        public void SetEquipped(bool equipped)
+        {
+            _equipped = equipped;
+            Apply();
+        }
+
+        private void Apply()
+        {
+            if (_light != null) _light.enabled = _equipped && _on;
         }
     }
 }
