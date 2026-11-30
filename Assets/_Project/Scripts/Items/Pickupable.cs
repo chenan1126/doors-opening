@@ -1,10 +1,11 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace DoorsOpening
 {
     /// <summary>
     /// 可撿取的物品：名稱、重量（公斤）、價值。
-    /// 需要 Rigidbody，放在地上時受物理影響，拿在手上時改為 Kinematic。
+    /// 需要 Rigidbody，放在地上時受物理影響，拿在手上時改為 Kinematic 並關閉碰撞。
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public class Pickupable : MonoBehaviour
@@ -13,8 +14,61 @@ namespace DoorsOpening
         [SerializeField, Min(0f)] private float _weight = 1f;
         [SerializeField, Min(0)] private int _value = 10;
 
+        private Rigidbody _rigidbody;
+        private Collider[] _colliders;
+        private Renderer[] _renderers;
+        private ShadowCastingMode[] _shadowModes;
+        private RigidbodyInterpolation _interpolation;
+
         public string ItemName => _itemName;
         public float Weight => _weight;
         public int Value => _value;
+        public bool IsHeld { get; private set; }
+
+        private void Awake()
+        {
+            _rigidbody = GetComponent<Rigidbody>();
+            _colliders = GetComponentsInChildren<Collider>();
+            _renderers = GetComponentsInChildren<Renderer>();
+            _shadowModes = new ShadowCastingMode[_renderers.Length];
+            for (int i = 0; i < _renderers.Length; i++) _shadowModes[i] = _renderers[i].shadowCastingMode;
+            _interpolation = _rigidbody.interpolation;
+        }
+
+        /// <summary>撿起：關閉物理與碰撞，掛到手持點下。</summary>
+        public void AttachTo(Transform holdPoint)
+        {
+            IsHeld = true;
+            _rigidbody.isKinematic = true;
+            _rigidbody.interpolation = RigidbodyInterpolation.None;
+            SetCollidersEnabled(false);
+            // 手持物品不投影，避免擋住手電筒
+            foreach (var r in _renderers) r.shadowCastingMode = ShadowCastingMode.Off;
+
+            transform.SetParent(holdPoint, false);
+            transform.localPosition = Vector3.zero;
+            transform.localRotation = Quaternion.identity;
+        }
+
+        /// <summary>丟下：脫離手持點，恢復物理。</summary>
+        public void Detach(Vector3 position, Quaternion rotation, Vector3 velocity)
+        {
+            IsHeld = false;
+            gameObject.SetActive(true);
+            transform.SetParent(null, true);
+            transform.SetPositionAndRotation(position, rotation);
+
+            for (int i = 0; i < _renderers.Length; i++) _renderers[i].shadowCastingMode = _shadowModes[i];
+            SetCollidersEnabled(true);
+            _rigidbody.interpolation = _interpolation;
+            _rigidbody.isKinematic = false;
+            _rigidbody.linearVelocity = velocity;
+            _rigidbody.angularVelocity = Vector3.zero;
+        }
+
+        private void SetCollidersEnabled(bool enabled)
+        {
+            foreach (var c in _colliders) c.enabled = enabled;
+        }
     }
 }
