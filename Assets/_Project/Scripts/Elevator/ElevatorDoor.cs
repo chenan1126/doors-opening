@@ -1,11 +1,10 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace DoorsOpening
 {
     /// <summary>
     /// 電梯雙開門：左右兩片門板沿 X 軸滑開 / 關上。
-    /// 測試用：在 Game 視窗按空白鍵切換開關。
+    /// 由電梯內的 ElevatorButton 呼叫 Open / Close。
     /// </summary>
     public class ElevatorDoor : MonoBehaviour
     {
@@ -24,6 +23,8 @@ namespace DoorsOpening
 
         public bool IsOpen => _openAmount >= 1f;
         public bool IsClosed => _openAmount <= 0f;
+        /// <summary>目前目標是開門（正在開或已全開）。</summary>
+        public bool IsOpening => _wantOpen;
 
         private void Start()
         {
@@ -33,12 +34,6 @@ namespace DoorsOpening
 
         private void Update()
         {
-            // 測試用：空白鍵切換
-            if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
-            {
-                Toggle();
-            }
-
             float target = _wantOpen ? 1f : 0f;
             _openAmount = Mathf.MoveTowards(_openAmount, target, Time.deltaTime / _slideTime);
 
