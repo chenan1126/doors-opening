@@ -23,6 +23,12 @@ namespace DoorsOpening
         [Tooltip("開局放進腰帶的工具，依序放入第 1、2 格")]
         [SerializeField] private Pickupable[] _startingTools;
 
+        [Header("負重")]
+        [Tooltip("每公斤降低的速度比例")]
+        [SerializeField] private float _speedLossPerKg = 0.02f;
+        [Tooltip("最低速度倍率")]
+        [SerializeField] private float _minSpeedMultiplier = 0.35f;
+
         [Header("放下")]
         [SerializeField] private float _dropDistance = 0.9f;
         [SerializeField] private float _dropSpeed = 1f;
@@ -37,8 +43,11 @@ namespace DoorsOpening
         public int SelectedToolIndex => _selectedTool;
         public Pickupable GetTool(int index) => _belt[index];
 
-        /// <summary>移動速度倍率（負重減速之後實作）。</summary>
-        public float SpeedMultiplier => 1f;
+        /// <summary>總重量：目前只計算抱著的戰利品，工具不計。</summary>
+        public float TotalWeight => _carriedLoot != null ? _carriedLoot.Weight : 0f;
+
+        /// <summary>移動速度倍率：越重越慢，最低 _minSpeedMultiplier。</summary>
+        public float SpeedMultiplier => Mathf.Clamp(1f - TotalWeight * _speedLossPerKg, _minSpeedMultiplier, 1f);
 
         private void Start()
         {
