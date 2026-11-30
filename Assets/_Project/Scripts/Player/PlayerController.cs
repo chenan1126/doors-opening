@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace DoorsOpening
 {
     /// <summary>
-    /// 第一人稱控制：WASD 移動、滑鼠看、Shift 跑步、Esc 釋放滑鼠。
+    /// 第一人稱控制：WASD 移動、滑鼠看、Shift 跑步（抱著戰利品時不能跑）、Esc 釋放滑鼠。
     /// 需要 CharacterController，攝影機放在子物件上。
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
@@ -79,7 +79,9 @@ namespace DoorsOpening
             float z = (keyboard.wKey.isPressed ? 1f : 0f) - (keyboard.sKey.isPressed ? 1f : 0f);
 
             Vector3 input = Vector3.ClampMagnitude(new Vector3(x, 0f, z), 1f);
-            float speed = keyboard.leftShiftKey.isPressed ? _runSpeed : _walkSpeed;
+            // 抱著戰利品時無法跑步
+            bool canRun = _inventory == null || !_inventory.IsCarryingLoot;
+            float speed = canRun && keyboard.leftShiftKey.isPressed ? _runSpeed : _walkSpeed;
             if (_inventory != null) speed *= _inventory.SpeedMultiplier;
             Vector3 move = transform.TransformDirection(input) * speed;
 
