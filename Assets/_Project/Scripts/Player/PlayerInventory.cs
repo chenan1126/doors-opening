@@ -7,6 +7,7 @@ namespace DoorsOpening
     /// 玩家攜帶的物品。
     /// - 戰利品（非工具）只能用手抱、一次一件，抱在視線前方偏下。
     /// - 工具放進固定 2 格的工具腰帶，1、2 切換選中格，選中的工具拿在手上。
+    /// - 抱著戰利品時工具收起、無法使用（手電筒自動關閉）。
     /// - G：抱著戰利品時放下戰利品，否則放下選中的工具。
     /// </summary>
     public class PlayerInventory : MonoBehaviour
@@ -86,6 +87,7 @@ namespace DoorsOpening
             {
                 _carriedLoot = item;
                 item.AttachTo(_lootHoldPoint);
+                RefreshTools();
             }
             return true;
         }
@@ -104,6 +106,7 @@ namespace DoorsOpening
 
             DropItem(_carriedLoot);
             _carriedLoot = null;
+            RefreshTools();
         }
 
         public void DropSelectedTool()
@@ -116,7 +119,10 @@ namespace DoorsOpening
             DropItem(tool);
         }
 
-        /// <summary>只顯示並啟用選中格的工具。</summary>
+        /// <summary>
+        /// 只顯示並啟用選中格的工具。抱著戰利品時雙手沒空，所有工具收起且無法使用
+        /// （手電筒會熄滅，放下戰利品後恢復先前的開關狀態）。
+        /// </summary>
         private void RefreshTools()
         {
             for (int i = 0; i < BeltSize; i++)
@@ -124,7 +130,7 @@ namespace DoorsOpening
                 Pickupable tool = _belt[i];
                 if (tool == null) continue;
 
-                bool active = i == _selectedTool;
+                bool active = i == _selectedTool && !IsCarryingLoot;
                 tool.gameObject.SetActive(active);
                 SetEquipped(tool, active);
             }

@@ -32,6 +32,10 @@ namespace DoorsOpening
         private void DrawToolBelt()
         {
             float y = Screen.height - _margin - _slotSize;
+            // 抱著戰利品時工具不能用，腰帶變暗
+            Color oldColor = GUI.color;
+            if (_inventory.IsCarryingLoot) GUI.color = new Color(1f, 1f, 1f, 0.35f);
+
             for (int i = 0; i < PlayerInventory.BeltSize; i++)
             {
                 var rect = new Rect(_margin + i * (_slotSize + _spacing), y, _slotSize, _slotSize);
@@ -46,6 +50,7 @@ namespace DoorsOpening
                 Pickupable tool = _inventory.GetTool(i);
                 if (tool != null) GUI.Label(rect, tool.ItemName, _nameStyle);
             }
+            GUI.color = oldColor;
         }
 
         private void DrawCarriedLoot()
@@ -80,10 +85,11 @@ namespace DoorsOpening
             _indexStyle.normal.textColor = new Color(1f, 1f, 1f, 0.6f);
         }
 
+        /// <summary>畫色塊，並保留目前 GUI.color 的透明度（例如腰帶變暗時）。</summary>
         private static void DrawRect(Rect rect, Color color)
         {
             Color old = GUI.color;
-            GUI.color = color;
+            GUI.color = new Color(color.r, color.g, color.b, color.a * old.a);
             GUI.DrawTexture(rect, Texture2D.whiteTexture);
             GUI.color = old;
         }
