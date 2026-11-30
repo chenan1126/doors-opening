@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 namespace DoorsOpening
 {
     /// <summary>
-    /// 可撿取的物品：名稱、重量（公斤）、價值。
+    /// 可撿取的物品：名稱、重量（公斤）、價值、是否為工具。
     /// 需要 Rigidbody，放在地上時受物理影響，拿在手上時改為 Kinematic 並關閉碰撞。
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
@@ -13,8 +13,8 @@ namespace DoorsOpening
         [SerializeField] private string _itemName = "物品";
         [SerializeField, Min(0f)] private float _weight = 1f;
         [SerializeField, Min(0)] private int _value = 10;
-        [Tooltip("雙手物品：不進快捷欄、不能與其他物品同時拿，移動速度大幅降低")]
-        [SerializeField] private bool _isTwoHanded;
+        [Tooltip("工具：放進工具腰帶。非工具即戰利品，只能用手抱、一次一件")]
+        [SerializeField] private bool _isTool;
 
         private Rigidbody _rigidbody;
         private Collider[] _colliders;
@@ -32,7 +32,7 @@ namespace DoorsOpening
         public string ItemName => _itemName;
         public float Weight => _weight;
         public int Value => _value;
-        public bool IsTwoHanded => _isTwoHanded;
+        public bool IsTool => _isTool;
         public bool IsHeld { get; private set; }
 
         private void Awake()

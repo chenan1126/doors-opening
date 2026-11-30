@@ -88,23 +88,12 @@ namespace DoorsOpening
         {
             if (item == null || item.IsHeld) return "無法撿取";
             if (_twoHandedItem != null) return "雙手拿著" + _twoHandedItem.ItemName;
-            if (item.IsTwoHanded)
-            {
-                return HasAnySlotItem() ? "雙手物品，需先放下其他物品" : null;
-            }
             return FirstEmptySlot() < 0 ? "快捷欄已滿" : null;
         }
 
         public bool TryPickUp(Pickupable item)
         {
             if (GetPickUpBlockReason(item) != null) return false;
-
-            if (item.IsTwoHanded)
-            {
-                _twoHandedItem = item;
-                item.AttachTo(_twoHandedHoldPoint);
-                return true;
-            }
 
             int slot = FirstEmptySlot();
             _slots[slot] = item;
