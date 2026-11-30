@@ -826,6 +826,8 @@ MonoBehaviour:
   _toolHoldPoint: {fileID: 1771138279}
   _startingTools:
   - {fileID: 612136419}
+  _speedLossPerKg: 0.02
+  _minSpeedMultiplier: 0.35
   _dropDistance: 0.8
   _dropSpeed: 1.5
   _dropMask:
