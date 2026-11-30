@@ -13,16 +13,26 @@ namespace DoorsOpening
         [SerializeField] private string _itemName = "物品";
         [SerializeField, Min(0f)] private float _weight = 1f;
         [SerializeField, Min(0)] private int _value = 10;
+        [Tooltip("雙手物品：不進快捷欄、不能與其他物品同時拿，移動速度大幅降低")]
+        [SerializeField] private bool _isTwoHanded;
 
         private Rigidbody _rigidbody;
         private Collider[] _colliders;
         private Renderer[] _renderers;
         private ShadowCastingMode[] _shadowModes;
         private RigidbodyInterpolation _interpolation;
+        private uint[] _renderingLayers;
+
+        /// <summary>
+        /// 手持時改用的 Rendering Layer。手電筒只照 Default，不照這層，避免近距離過曝；
+        /// 電梯燈等環境光需勾選這層，手持物品才會被照亮。
+        /// </summary>
+        private const string HeldRenderingLayerName = "HeldItem";
 
         public string ItemName => _itemName;
         public float Weight => _weight;
         public int Value => _value;
+        public bool IsTwoHanded => _isTwoHanded;
         public bool IsHeld { get; private set; }
 
         private void Awake()
@@ -31,7 +41,12 @@ namespace DoorsOpening
             _colliders = GetComponentsInChildren<Collider>();
             _renderers = GetComponentsInChildren<Renderer>();
             _shadowModes = new ShadowCastingMode[_renderers.Length];
-            for (int i = 0; i < _renderers.Length; i++) _shadowModes[i] = _renderers[i].shadowCastingMode;
+            _renderingLayers = new uint[_renderers.Length];
+            for (int i = 0; i < _renderers.Length; i++)
+            {
+                _shadowModes[i] = _renderers[i].shadowCastingMode;
+                _renderingLayers[i] = _renderers[i].renderingLayerMask;
+            }
             _interpolation = _rigidbody.interpolation;
         }
 
@@ -43,7 +58,12 @@ namespace DoorsOpening
             _rigidbody.interpolation = RigidbodyInterpolation.None;
             SetCollidersEnabled(false);
             // 手持物品不投影，避免擋住手電筒
-            foreach (var r in _renderers) r.shadowCastingMode = ShadowCastingMode.Off;
+            int heldLayer = RenderingLayerMask.NameToRenderingLayer(HeldRenderingLayerName);
+            foreach (var r in _renderers)
+            {
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                if (heldLayer >= 0) r.renderingLayerMask = 1u << heldLayer;
+            }
 
             transform.SetParent(holdPoint, false);
             transform.localPosition = Vector3.zero;
@@ -58,7 +78,11 @@ namespace DoorsOpening
             transform.SetParent(null, true);
             transform.SetPositionAndRotation(position, rotation);
 
-            for (int i = 0; i < _renderers.Length; i++) _renderers[i].shadowCastingMode = _shadowModes[i];
+            for (int i = 0; i < _renderers.Length; i++)
+            {
+                _renderers[i].shadowCastingMode = _shadowModes[i];
+                _renderers[i].renderingLayerMask = _renderingLayers[i];
+            }
             SetCollidersEnabled(true);
             _rigidbody.interpolation = _interpolation;
             _rigidbody.isKinematic = false;

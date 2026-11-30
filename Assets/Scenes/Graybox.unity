@@ -282,6 +282,7 @@ MonoBehaviour:
   _itemName: "\u96FB\u7DDA\u6372"
   _weight: 3
   _value: 15
+  _isTwoHanded: 0
 --- !u!54 &135206741
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -693,7 +694,7 @@ Light:
   m_CullingMask:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_RenderingLayerMask: 1
+  m_RenderingLayerMask: 3
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
@@ -744,7 +745,7 @@ MonoBehaviour:
   m_SoftShadowQuality: 0
   m_RenderingLayersMask:
     serializedVersion: 0
-    m_Bits: 1
+    m_Bits: 3
   m_ShadowRenderingLayersMask:
     serializedVersion: 0
     m_Bits: 1
@@ -804,6 +805,7 @@ MonoBehaviour:
   _itemName: "\u4FDD\u96AA\u7D72"
   _weight: 0.5
   _value: 12
+  _isTwoHanded: 0
 --- !u!54 &464310521
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -943,6 +945,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DoorsOpening.PlayerController
   _cameraPivot: {fileID: 961739753}
+  _inventory: {fileID: 527923664}
   _walkSpeed: 3.5
   _runSpeed: 6
   _gravity: -20
@@ -1035,11 +1038,46 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DoorsOpening.PlayerInventory
   _camera: {fileID: 961739752}
   _holdPoint: {fileID: 1771138279}
+  _twoHandedHoldPoint: {fileID: 530676113}
   _dropDistance: 0.8
   _dropSpeed: 1.5
   _dropMask:
     serializedVersion: 2
     m_Bits: 4294967295
+  _speedLossPerKg: 0.015
+  _minWeightMultiplier: 0.4
+  _twoHandedMultiplier: 0.5
+--- !u!1 &530676112
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 530676113}
+  m_Layer: 0
+  m_Name: HoldPointTwoHanded
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &530676113
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 530676112}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.55, z: 0.9}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 961739753}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &571055158
 GameObject:
   m_ObjectHideFlags: 0
@@ -1762,6 +1800,7 @@ Transform:
   m_Children:
   - {fileID: 1160623474}
   - {fileID: 1771138279}
+  - {fileID: 530676113}
   m_Father: {fileID: 527923661}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1113403081
@@ -2532,6 +2571,7 @@ MonoBehaviour:
   _itemName: "\u71C8\u6CE1"
   _weight: 0.5
   _value: 8
+  _isTwoHanded: 0
 --- !u!54 &1673344801
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -3173,6 +3213,7 @@ MonoBehaviour:
   _itemName: "\u87BA\u7D72\u7F50"
   _weight: 1
   _value: 5
+  _isTwoHanded: 0
 --- !u!54 &1856474905
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -3278,6 +3319,54 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1856474902}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1921232916
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1921232918}
+  - component: {fileID: 1921232917}
+  m_Layer: 0
+  m_Name: HUD
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1921232917
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1921232916}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdf3ca2f32e426d4a87b49c380b4dce2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DoorsOpening.HotbarHUD
+  _inventory: {fileID: 527923664}
+  _slotSize: 72
+  _spacing: 8
+  _bottomMargin: 24
+--- !u!4 &1921232918
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1921232916}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1977179589
 GameObject:
   m_ObjectHideFlags: 0
@@ -3329,6 +3418,7 @@ MonoBehaviour:
   _itemName: "\u9F52\u8F2A"
   _weight: 2
   _value: 20
+  _isTwoHanded: 0
 --- !u!54 &1977179592
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -3485,6 +3575,7 @@ MonoBehaviour:
   _itemName: "\u4FDD\u96AA\u7BB1"
   _weight: 25
   _value: 120
+  _isTwoHanded: 1
 --- !u!54 &2012452193
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -3866,3 +3957,4 @@ SceneRoots:
   - {fileID: 2121900555}
   - {fileID: 770389242}
   - {fileID: 721732207}
+  - {fileID: 1921232918}

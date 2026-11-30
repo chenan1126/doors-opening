@@ -12,6 +12,8 @@ namespace DoorsOpening
     {
         [Header("參考")]
         [SerializeField] private Transform _cameraPivot;
+        [Tooltip("可留空；有設定時依負重降低移動速度")]
+        [SerializeField] private PlayerInventory _inventory;
 
         [Header("移動")]
         [SerializeField] private float _walkSpeed = 3.5f;
@@ -78,6 +80,7 @@ namespace DoorsOpening
 
             Vector3 input = Vector3.ClampMagnitude(new Vector3(x, 0f, z), 1f);
             float speed = keyboard.leftShiftKey.isPressed ? _runSpeed : _walkSpeed;
+            if (_inventory != null) speed *= _inventory.SpeedMultiplier;
             Vector3 move = transform.TransformDirection(input) * speed;
 
             if (_controller.isGrounded && _verticalVelocity < 0f)
