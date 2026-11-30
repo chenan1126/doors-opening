@@ -1,0 +1,5 @@
+* text=auto
+*.cs text eol=lf diff=csharp
+*.shader text
+*.unity merge=binary
+*.prefab merge=binary
